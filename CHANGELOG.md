@@ -7,6 +7,8 @@ minor versions may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
 ### Added
 
 - `Grant.Nonce` sets the `nonce` claim of the ID token issued for a custom grant.
@@ -38,6 +40,7 @@ First tagged release.
 - The `memory` storage and the `storagetest` suite for storage implementations.
 - The OpenID Foundation conformance plans Basic OP, Config OP and Form Post Basic OP, run in CI.
 
-[Unreleased]: https://github.com/kyosu-1/grantor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/kyosu-1/grantor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/kyosu-1/grantor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/kyosu-1/grantor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kyosu-1/grantor/releases/tag/v0.1.0
