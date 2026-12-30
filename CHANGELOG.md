@@ -7,6 +7,10 @@ minor versions may contain breaking changes.
 
 ## [Unreleased]
 
+### Added
+
+- `Grant.Nonce` sets the `nonce` claim of the ID token issued for a custom grant.
+
 ## [0.2.0] - 2026-09-14
 
 ### Added

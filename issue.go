@@ -37,6 +37,10 @@ type Grant struct {
 	// Audience must be a subset of Client.Audience; nil or empty grants no
 	// audience. Other audiences fail with CodeInvalidTarget.
 	Audience []string
+	// Nonce is the nonce claim of the ID token, for grants whose request
+	// carries a value the client compares with the ID token. It is omitted
+	// when empty and not repeated in ID tokens from refreshes.
+	Nonce string
 }
 
 // Issuance describes tokens that are about to be issued. It is passed to
@@ -128,7 +132,7 @@ func (p *Provider) issueGrant(ctx context.Context, req *TokenRequest, client *Cl
 		ACR:      g.ACR,
 		AMR:      g.AMR,
 	}
-	return p.issueTokens(ctx, req, client, grant, scopes, g.RefreshToken)
+	return p.issueTokens(ctx, req, client, grant, scopes, g.Nonce, g.RefreshToken)
 }
 
 // issuePlan is what an issuance produces after defaults and

@@ -381,6 +381,36 @@ func TestCustomGrant(t *testing.T) {
 	}
 }
 
+func TestCustomGrantNonce(t *testing.T) {
+	const grantType grantor.GrantType = "urn:example:assertion"
+	var nonce string
+	e := newEnv(t, func(cfg *grantor.Config) {
+		cfg.Grants = map[grantor.GrantType]grantor.GrantFunc{
+			grantType: func(context.Context, *grantor.TokenRequest) (*grantor.Grant, error) {
+				return &grantor.Grant{Subject: "alice", Scopes: []string{"openid"}, Nonce: nonce}, nil
+			},
+		}
+	})
+	e.store.SetClient(testIssuer, grantor.Client{
+		ID: "nonce-client", SecretHash: grantor.HashClientSecret("s"),
+		GrantTypes: []grantor.GrantType{grantType}, Scopes: []string{"openid"},
+	})
+	for _, want := range []string{"n-1", ""} {
+		nonce = want
+		status, body := e.tokenRequest(url.Values{"grant_type": {string(grantType)}}, basic("nonce-client", "s"))
+		if status != http.StatusOK {
+			t.Fatalf("status = %d, body %v", status, body)
+		}
+		got, ok := e.verifyJWT(body["id_token"].(string))["nonce"]
+		if want == "" && ok {
+			t.Errorf("nonce = %v, want none", got)
+		}
+		if want != "" && got != want {
+			t.Errorf("nonce = %v, want %q", got, want)
+		}
+	}
+}
+
 func TestCustomGrantValidation(t *testing.T) {
 	testKeys(t)
 	store := memory.New()
