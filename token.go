@@ -295,7 +295,7 @@ func (p *Provider) exchangeClientCredentials(ctx context.Context, req *TokenRequ
 		return nil, newError(CodeInvalidScope, "the client credentials grant has no end-user")
 	}
 	grant := &Token{GrantID: randomToken(), Issuer: iss.url, ClientID: client.ID, Scopes: scopes, Audience: slices.Clone(client.Audience)}
-	return p.issueTokens(ctx, req, client, grant, scopes, false)
+	return p.issueTokens(ctx, req, client, grant, scopes, "", false)
 }
 
 // narrowScopes applies a requested scope to the scopes a grant allows. A nil
@@ -393,12 +393,12 @@ func (p *Provider) revokeReusedGrant(ctx context.Context, t *Token) *Error {
 // not consume a single-use token: client credentials and custom grants. An
 // ID token is issued when the access token has the openid scope and the
 // grant has a subject.
-func (p *Provider) issueTokens(ctx context.Context, req *TokenRequest, client *Client, grant *Token, accessScopes []string, withRefresh bool) (*TokenResponse, *Error) {
+func (p *Provider) issueTokens(ctx context.Context, req *TokenRequest, client *Client, grant *Token, accessScopes []string, nonce string, withRefresh bool) (*TokenResponse, *Error) {
 	plan, perr := p.planIssuance(ctx, req, client, grant, accessScopes, withRefresh)
 	if perr != nil {
 		return nil, perr
 	}
-	minted, perr := p.mintTokens(ctx, req.iss, client, grant, plan, slices.Contains(plan.scopes, "openid"), "", req.GrantType)
+	minted, perr := p.mintTokens(ctx, req.iss, client, grant, plan, slices.Contains(plan.scopes, "openid"), nonce, req.GrantType)
 	if perr != nil {
 		return nil, perr
 	}
